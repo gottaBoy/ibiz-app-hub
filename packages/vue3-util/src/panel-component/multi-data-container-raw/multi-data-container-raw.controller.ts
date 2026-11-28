@@ -21,6 +21,16 @@ import {
 import { IPanelContainer, IPanelItem, IPanelTabPanel } from '@ibiz/model-core';
 import { MultiDataContainerRawState } from './multi-data-container-raw.state';
 
+function ensureActiveViewData(view: IViewController, dataName: string): void {
+  if (
+    dataName === 'srfactiveviewdata' &&
+    view?.state &&
+    !Object.prototype.hasOwnProperty.call(view.state, dataName)
+  ) {
+    view.state.srfactiveviewdata = null;
+  }
+}
+
 /**
  * 多项数据容器控制器
  *
@@ -213,6 +223,7 @@ export class MultiDataContainerRawController
               ibiz.i18n.t('vue3Util.panelComponent.noConfiguardDataObject'),
             );
           }
+          ensureActiveViewData(this.panel.getTopView(), dataName);
           this.bindViewData(this.panel.getTopView(), dataName);
           break;
         }
@@ -223,6 +234,7 @@ export class MultiDataContainerRawController
               ibiz.i18n.t('vue3Util.panelComponent.noConfiguardDataObject'),
             );
           }
+          ensureActiveViewData(this.panel.view, dataName);
           this.bindViewData(this.panel.view, dataName);
           break;
         }

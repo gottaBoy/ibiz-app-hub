@@ -57,11 +57,11 @@ export class UILogicParam {
     } else if (m.ctrlParam) {
       // 指定部件对象
       // 部件模型名称会被小写
-      const control = parameters.view.getController(m.codeName!.toLowerCase());
+      const control = parameters.view?.getController(m.codeName!.toLowerCase());
       if (control) {
         ctx.params[tag] = control;
       } else {
-        ibiz.log.error(
+        ibiz.log.debug(
           ibiz.i18n.t('runtime.uiLogic.viewLogicInitializationParameter', {
             codeName: m.codeName!,
           }),
