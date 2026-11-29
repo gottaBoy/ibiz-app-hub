@@ -61,7 +61,7 @@ export class UILogicParam {
       if (control) {
         ctx.params[tag] = control;
       } else {
-        ibiz.log.debug(
+        ibiz.log.error(
           ibiz.i18n.t('runtime.uiLogic.viewLogicInitializationParameter', {
             codeName: m.codeName!,
           }),

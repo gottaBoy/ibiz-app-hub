@@ -7,11 +7,17 @@ class BindingController extends SingleDataContainerController {
   bind(view: IViewController, name: string): void {
     this.bindViewData(view, name);
   }
+
+  async load(): Promise<void> {
+    await this.initContainerData();
+  }
 }
 
 function setup(state: Record<string, unknown>) {
   vi.stubGlobal('ibiz', { ...ibiz, i18n: { t: (key: string) => key } });
-  const controller = Object.create(BindingController.prototype) as BindingController;
+  const controller = Object.create(
+    BindingController.prototype,
+  ) as BindingController;
   const setData = vi.fn().mockResolvedValue(undefined);
   controller.setData = setData;
   let listener: (() => void) | undefined;
@@ -20,7 +26,15 @@ function setup(state: Record<string, unknown>) {
   });
   const view = { state, evt: { on } } as unknown as IViewController;
   const error = vi.spyOn(ibiz.log, 'error').mockImplementation(() => {});
-  return { controller, view, state, setData, on, error, change: () => listener?.() };
+  return {
+    controller,
+    view,
+    state,
+    setData,
+    on,
+    error,
+    change: () => listener?.(),
+  };
 }
 
 afterEach(() => {
@@ -34,7 +48,10 @@ describe('SingleDataContainer active view binding', () => {
     fixture.controller.bind(fixture.view, 'srfactiveviewdata');
     expect(fixture.error).not.toHaveBeenCalled();
     expect(fixture.setData).toHaveBeenCalledWith({});
-    expect(fixture.on).toHaveBeenCalledWith('onDataChange', expect.any(Function));
+    expect(fixture.on).toHaveBeenCalledWith(
+      'onDataChange',
+      expect.any(Function),
+    );
     const record = { id: 'unchanged-id', name: '中文业务数据' };
     fixture.state.srfactiveviewdata = record;
     fixture.change();
@@ -60,14 +77,40 @@ describe('SingleDataContainer active view binding', () => {
     expect(fixture.setData).not.toHaveBeenCalled();
   });
 
+  test.each(['VIEWSESSIONPARAM', 'TOPVIEWSESSIONPARAM'])(
+    '%s initialization preserves a missing view-state error without inventing data',
+    async dataSourceType => {
+      const fixture = setup({});
+      Object.defineProperties(fixture.controller, {
+        model: {
+          value: { dataName: 'srfactiveviewdata', dataSourceType },
+        },
+        panel: {
+          value: {
+            view: fixture.view,
+            getTopView: () => fixture.view,
+          },
+        },
+      });
+      await fixture.controller.load();
+      expect(fixture.state).toEqual({});
+      expect(fixture.error).toHaveBeenCalledOnce();
+      expect(fixture.setData).not.toHaveBeenCalled();
+      expect(fixture.on).not.toHaveBeenCalled();
+    },
+  );
+
   test.each([
     ['srfactiveviewdata', undefined],
     ['customData', null],
     ['customData', false],
-  ])('invalid or custom empty binding %s=%s remains an error', (name, value) => {
-    const fixture = setup({ [name]: value });
-    fixture.controller.bind(fixture.view, name);
-    expect(fixture.error).toHaveBeenCalledOnce();
-    expect(fixture.setData).not.toHaveBeenCalled();
-  });
+  ])(
+    'invalid or custom empty binding %s=%s remains an error',
+    (name, value) => {
+      const fixture = setup({ [name]: value });
+      fixture.controller.bind(fixture.view, name);
+      expect(fixture.error).toHaveBeenCalledOnce();
+      expect(fixture.setData).not.toHaveBeenCalled();
+    },
+  );
 });

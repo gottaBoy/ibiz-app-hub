@@ -23,16 +23,6 @@ import {
 import { IPanelContainer, IPanelItem, IPanelTabPanel } from '@ibiz/model-core';
 import { SingleDataContainerState } from './single-data-container.state';
 
-function ensureActiveViewData(view: IViewController, dataName: string): void {
-  if (
-    dataName === 'srfactiveviewdata' &&
-    view?.state &&
-    !Object.prototype.hasOwnProperty.call(view.state, dataName)
-  ) {
-    view.state.srfactiveviewdata = null;
-  }
-}
-
 /**
  * @description 单项数据容器控制器
  * @export
@@ -233,7 +223,6 @@ export class SingleDataContainerController
               ibiz.i18n.t('vue3Util.panelComponent.noConfiguardDataObject'),
             );
           }
-          ensureActiveViewData(this.panel.getTopView(), dataName);
           this.bindViewData(this.panel.getTopView(), dataName);
           break;
         }
@@ -244,7 +233,6 @@ export class SingleDataContainerController
               ibiz.i18n.t('vue3Util.panelComponent.noConfiguardDataObject'),
             );
           }
-          ensureActiveViewData(this.panel.view, dataName);
           this.bindViewData(this.panel.view, dataName);
           break;
         }
