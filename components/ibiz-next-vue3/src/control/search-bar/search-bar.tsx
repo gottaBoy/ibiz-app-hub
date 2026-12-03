@@ -19,6 +19,7 @@ import {
   SearchBarController,
 } from '@ibiz-template/runtime';
 import { showTitle } from '@ibiz-template/core';
+import { flip, offset, shift } from '@floating-ui/dom';
 
 export const SearchBarControl = defineComponent({
   name: 'IBizSearchBarControl',
@@ -127,6 +128,7 @@ export const SearchBarControl = defineComponent({
     const filterButtonRef = ref();
     let popover: IOverlayPopoverContainer | undefined;
     const showFilter = async () => {
+      const mobile = window.matchMedia('(max-width: 767px)').matches;
       popover = ibiz.overlay.createPopover(
         () => {
           return (
@@ -158,7 +160,24 @@ export const SearchBarControl = defineComponent({
           );
         },
         undefined,
-        { placement: 'bottom-end', autoClose: true },
+        {
+          placement: 'bottom-end',
+          autoClose: true,
+          width: 'var(--ibiz-searchbar-filter-popover-width, max-content)',
+          modalClass: ns.b('filter-popover'),
+          ...(mobile
+            ? {
+                noArrow: true,
+                options: {
+                  middleware: [
+                    offset(6),
+                    flip({ padding: 12 }),
+                    shift({ padding: 12, crossAxis: true }),
+                  ],
+                },
+              }
+            : {}),
+        },
       );
       popover.present(filterButtonRef.value.$el as HTMLElement);
       await popover.onWillDismiss();

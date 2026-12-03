@@ -89,3 +89,103 @@
   margin-top: getCssVar('spacing','tight');
   text-align: right;
 }
+
+@media (max-width: 767px) {
+  .#{bem(control-searchbar-filter-popover)} {
+    --ibiz-searchbar-filter-popover-width: calc(100vw - 24px);
+
+    box-sizing: border-box;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+
+    .#{bem(filter-tree)},
+    .#{bem(filter-tree-group)},
+    .#{bem(filter-tree-group, '', items)},
+    .#{bem(filter-tree-item)} {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .#{bem(filter-tree)} {
+      padding: 12px;
+    }
+
+    .#{bem(filter-tree-group, actions)},
+    .#{bem(filter-tree-group, list-item)},
+    .#{bem(filter-tree-item)} {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .#{bem(filter-tree-group, actions)} {
+      display: flex;
+      align-items: center;
+    }
+
+    .#{bem(filter-tree-group, list-item)} {
+      padding-right: 0;
+    }
+
+    .#{bem(filter-tree-group, list-item-left)} {
+      flex: 1 0 100%;
+      width: auto;
+      margin: 0;
+    }
+
+    .#{bem(filter-tree-group, list-item-right)} {
+      position: static;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      margin-left: auto;
+    }
+
+    .#{bem(filter-tree-group)},
+    .#{bem(filter-tree-group, '', items)},
+    .#{bem(filter-tree-item)},
+    .#{bem(filter-tree, field-select)},
+    .#{bem(filter-tree, mode-select)},
+    .#{bem(filter-tree, editor)} {
+      flex: 1 0 100%;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      margin-right: 0;
+    }
+
+    .#{bem(filter-tree-group, editor)} {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .el-button {
+      min-height: 44px;
+      margin-left: 0;
+      white-space: normal;
+    }
+
+    .#{bem(filter-tree-footer)} {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 8px 0;
+      background-color: getCssVar(color, bg, 2);
+    }
+  }
+
+  @supports (height: 100dvh) {
+    .#{bem(control-searchbar-filter-popover)} {
+      max-height: calc(100dvh - 24px);
+    }
+  }
+}
