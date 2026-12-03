@@ -603,6 +603,8 @@ export default {
       piece: 'Piece',
       total: 'Total',
       pieceData: 'Piece of data',
+      range: 'Showing {start}-{end} of {total}',
+      count: 'Total: {total}',
     },
     rawItem: {
       errorConfig: '{type} type custom parameter configuration error',

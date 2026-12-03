@@ -3,6 +3,7 @@ import { useNamespace } from '@ibiz-template/vue3-util';
 import { isNil } from 'ramda';
 import './pagination.scss';
 import { showTitle } from '@ibiz-template/core';
+import { getPaginationRange } from './pagination-range';
 
 export const IBizPagination = defineComponent({
   name: 'IBizPagination',
@@ -36,13 +37,9 @@ export const IBizPagination = defineComponent({
   setup(props, { emit }) {
     const ns = useNamespace('pagination');
 
-    const start = computed(() => {
-      return (props.curPage - 1) * props.size + 1;
-    });
-
-    const end = computed(() => {
-      return props.curPage * props.size;
-    });
+    const range = computed(() =>
+      getPaginationRange(props.total, props.curPage, props.size),
+    );
 
     const onPageChange = (page: number): void => {
       emit('change', page);
@@ -64,8 +61,7 @@ export const IBizPagination = defineComponent({
 
     return {
       ns,
-      start,
-      end,
+      range,
       onPageChange,
       onPageSizeChange,
       pageRefresh,
@@ -96,9 +92,9 @@ export const IBizPagination = defineComponent({
             }}
           >
             <span>
-              {ibiz.i18n.t('component.pagination.total')}&nbsp;
-              {this.total}
-              &nbsp;{ibiz.i18n.t('component.pagination.pieceData')}
+              {ibiz.i18n.t('component.pagination.count', {
+                total: this.range.total,
+              })}
             </span>
           </el-pagination>
         </div>
@@ -133,17 +129,13 @@ export const IBizPagination = defineComponent({
               <ion-icon name='refresh-outline'></ion-icon>
             </el-button>
           </span>
-          {isNil(this.totalPages) || this.calcTotalPages === this.totalPages ? (
-            <span>
-              {ibiz.i18n.t('component.pagination.display')}&nbsp;{this.start}
-              &nbsp;-&nbsp;{this.end}&nbsp;
-              {ibiz.i18n.t('component.pagination.piece')}，
-            </span>
-          ) : null}
           <span>
-            {ibiz.i18n.t('component.pagination.total')}&nbsp;
-            {this.total}
-            &nbsp;{ibiz.i18n.t('component.pagination.pieceData')}
+            {ibiz.i18n.t(
+              isNil(this.totalPages) || this.calcTotalPages === this.totalPages
+                ? 'component.pagination.range'
+                : 'component.pagination.count',
+              this.range,
+            )}
           </span>
         </el-pagination>
       </div>

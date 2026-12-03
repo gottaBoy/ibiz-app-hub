@@ -558,6 +558,8 @@ export default {
       piece: '条',
       total: '共',
       pieceData: '条数据',
+      range: '显示 {start}-{end} 条，共 {total} 条数据',
+      count: '共 {total} 条数据',
     },
     rawItem: {
       errorConfig: '{type} 类型自定义参数配置错误',
